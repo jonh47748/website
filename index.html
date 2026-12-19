@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Personal Website</title>
+    <title>Secret Santa Gift</title>
 
     <style>
         * {
@@ -42,7 +41,7 @@
         }
 
         nav a:hover {
-            color: #91a8ff;
+            color: #ff1493;
         }
 
         main {
@@ -59,7 +58,46 @@
         }
 
         h2 {
-            color: #91a8ff;
+            color: #ff1493;
+        }
+
+        /* The Secret Santa message crawls up into view at a painfully slow pace. */
+        #home {
+            min-height: 75vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .gift-message {
+            width: 100%;
+            color: #ff00a8;
+            font-family: "Comic Sans MS", "Comic Sans", cursive;
+            font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+            font-weight: 900;
+            line-height: 1.5;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 0, 168, 0.25);
+            animation: painfully-slow-arrival 32s linear both;
+        }
+
+        .gift-message p {
+            margin: 0 0 2rem;
+        }
+
+        @keyframes painfully-slow-arrival {
+            from {
+                transform: translateY(100vh);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .gift-message {
+                animation: none;
+            }
         }
 
         .gallery {
@@ -101,11 +139,14 @@
 
     <main>
 
-        <section id="home">
-            <h2>Welcome</h2>
-            <p>Welcome to my personal website!</p>
-            <p>This is where I share my interests,
-            projects, photographs and videos.</p>
+        <section id="home" aria-label="Secret Santa welcome message">
+            <div class="gift-message">
+                <p>Welcome to your Secret Santa gift!</p>
+
+                <p>We are sorry about the lateness of this gift, but unfortunately, the UK postage system has fucked us all.</p>
+
+                <p>With that! Onwards to your fabulous gift!</p>
+            </div>
         </section>
 
         <section id="about">
