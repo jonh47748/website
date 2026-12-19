@@ -25,7 +25,8 @@
       background:
         radial-gradient(ellipse at 50% 0%, #512347 0%, transparent 55%),
         var(--background);
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Comic Sans MS", "Comic Sans", cursive;
+      font-weight: 700;
     }
 
     .page {
@@ -62,7 +63,9 @@
     .eyebrow {
       margin: 0 0 18px;
       color: var(--gold);
-      font: 700 .78rem/1.4 Arial, sans-serif;
+      font: inherit;
+      font-size: .78rem;
+      line-height: 1.4;
       letter-spacing: .28em;
       text-transform: uppercase;
     }
@@ -71,6 +74,7 @@
       margin: 0;
       color: var(--pink);
       font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 700;
       line-height: 1.05;
       text-wrap: balance;
       text-shadow: 0 5px 28px rgba(255, 79, 163, .22);
@@ -89,6 +93,7 @@
       margin: 0 auto;
       color: var(--muted);
       font-size: clamp(1.08rem, 2.6vw, 1.3rem);
+      font-weight: 700;
       line-height: 1.8;
     }
 
@@ -100,6 +105,23 @@
       color: var(--gold);
       font-size: 1.05rem;
       font-style: italic;
+    }
+
+    .letter {
+      display: inline-block;
+      opacity: 0;
+      transform: translateX(-22px);
+      animation: letter-arrive .65s cubic-bezier(.2,.75,.25,1) forwards;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes letter-arrive {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .letter { opacity: 1; transform: none; animation: none; }
+      .gift { animation: none; }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -127,5 +149,25 @@
       <p class="signoff"></p>
     </article>
   </main>
+  <script>
+    (() => {
+      const targets = document.querySelectorAll('.eyebrow, h1, .message p');
+      let index = 0;
+      targets.forEach((element) => {
+        const originalText = element.textContent;
+        element.setAttribute('aria-label', originalText);
+        element.textContent = '';
+        for (const character of originalText) {
+          const span = document.createElement('span');
+          span.className = 'letter';
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = character === ' ' ? '\\u00a0' : character;
+          span.style.setProperty('--delay', (index * 0.075) + 's');
+          element.appendChild(span);
+          index++;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
