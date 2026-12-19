@@ -40,12 +40,33 @@
       width: min(100%, 760px);
       padding: clamp(30px, 7vw, 68px);
       text-align: center;
-      background: linear-gradient(145deg, rgba(54, 31, 59, .96), rgba(31, 20, 42, .98));
+      background: #24172d;
       border: 1px solid rgba(255, 217, 138, .42);
       border-radius: 24px;
       box-shadow: 0 24px 90px rgba(0, 0, 0, .38);
       position: relative;
       overflow: hidden;
+    }
+
+    .gift .background-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .gift .video-shade {
+      position: absolute;
+      inset: 0;
+      background: rgba(23, 10, 30, .68);
+      z-index: 1;
+    }
+
+    .gift-content {
+      position: relative;
+      z-index: 2;
     }
 
     .gift::before,
@@ -55,6 +76,7 @@
       color: var(--gold);
       opacity: .75;
       font-size: 25px;
+      z-index: 3;
     }
 
     .gift::before { top: 22px; left: 25px; }
@@ -152,22 +174,23 @@
 <body>
   <main class="page">
     <article class="gift">
-      <p class="eyebrow">A little something for you</p>
-      <h1>Your Secret Santa Gift</h1>
-      <hr class="divider">
-      <div class="message">
-        <p>Welcome to your Secret Santa gift!</p>
-        <p>We are sorry about the lateness of this gift, but unfortunately, the UK postage system has fucked us all.</p>
-        <p>With that! Onwards to your fabulous gift!</p>
+      <video class="background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="GIF1.mp4" type="video/mp4">
+      </video>
+      <div class="video-shade" aria-hidden="true"></div>
+      <div class="gift-content">
+        <p class="eyebrow">A little something for you</p>
+        <h1>Your Secret Santa Gift</h1>
+        <hr class="divider">
+        <div class="message">
+          <p>Welcome to your Secret Santa gift!</p>
+          <p>We are sorry about the lateness of this gift, but unfortunately, the UK postage system has fucked us all.</p>
+          <p>With that! Onwards to your fabulous gift!</p>
+        </div>
+        <p class="signoff"></p>
       </div>
-      <p class="signoff"></p>
     </article>
   </main>
-  <section class="video-section" aria-label="Looping video">
-    <video autoplay muted loop playsinline preload="auto">
-      <source src="GIF1.mp4" type="video/mp4">
-    </video>
-  </section>
   <script>
     (() => {
       const targets = document.querySelectorAll('.eyebrow, h1, .message p');
