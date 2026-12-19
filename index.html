@@ -1,185 +1,131 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secret Santa Gift</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17101f">
+  <title>A Little Surprise</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #17101f;
+      --panel: #24172d;
+      --pink: #ff4fa3;
+      --gold: #ffd98a;
+      --text: #fff4fa;
+      --muted: #d6bfd0;
+    }
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    * { box-sizing: border-box; }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #11131a;
-            color: #eeeeee;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% 0%, #512347 0%, transparent 55%),
+        var(--background);
+      font-family: Georgia, "Times New Roman", serif;
+    }
 
-        header {
-            background: #1c1f2b;
-            padding: 25px;
-            text-align: center;
-        }
+    .page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
 
-        header h1 {
-            margin: 0;
-            font-size: 32px;
-        }
+    .gift {
+      width: min(100%, 760px);
+      padding: clamp(30px, 7vw, 68px);
+      text-align: center;
+      background: linear-gradient(145deg, rgba(54, 31, 59, .96), rgba(31, 20, 42, .98));
+      border: 1px solid rgba(255, 217, 138, .42);
+      border-radius: 24px;
+      box-shadow: 0 24px 90px rgba(0, 0, 0, .38);
+      position: relative;
+      overflow: hidden;
+    }
 
-        nav {
-            background: #252938;
-            padding: 15px;
-            text-align: center;
-        }
+    .gift::before,
+    .gift::after {
+      content: "✦";
+      position: absolute;
+      color: var(--gold);
+      opacity: .75;
+      font-size: 25px;
+    }
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 0 15px;
-        }
+    .gift::before { top: 22px; left: 25px; }
+    .gift::after { right: 25px; bottom: 22px; }
 
-        nav a:hover {
-            color: #ff1493;
-        }
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--gold);
+      font: 700 .78rem/1.4 Arial, sans-serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
 
-        main {
-            max-width: 1000px;
-            margin: auto;
-            padding: 25px;
-        }
+    h1 {
+      margin: 0;
+      color: var(--pink);
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      line-height: 1.05;
+      text-wrap: balance;
+      text-shadow: 0 5px 28px rgba(255, 79, 163, .22);
+    }
 
-        section {
-            background: #1c1f2b;
-            padding: 25px;
-            margin: 25px 0;
-            border-radius: 12px;
-        }
+    .divider {
+      width: 76px;
+      height: 2px;
+      margin: 30px auto;
+      background: var(--gold);
+      border: 0;
+    }
 
-        h2 {
-            color: #ff1493;
-        }
+    .message {
+      max-width: 590px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: clamp(1.08rem, 2.6vw, 1.3rem);
+      line-height: 1.8;
+    }
 
-        /* The Secret Santa message crawls up into view at a painfully slow pace. */
-        #home {
-            min-height: 75vh;
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-        }
+    .message p { margin: 0 0 20px; }
+    .message p:last-child { margin-bottom: 0; }
 
-        .gift-message {
-            width: 100%;
-            color: #ff00a8;
-            font-family: "Comic Sans MS", "Comic Sans", cursive;
-            font-size: clamp(1.5rem, 3.5vw, 2.5rem);
-            font-weight: 900;
-            line-height: 1.5;
-            text-align: center;
-            text-shadow: 0 0 10px rgba(255, 0, 168, 0.25);
-            animation: painfully-slow-arrival 32s linear both;
-        }
+    .signoff {
+      margin: 34px 0 0;
+      color: var(--gold);
+      font-size: 1.05rem;
+      font-style: italic;
+    }
 
-        .gift-message p {
-            margin: 0 0 2rem;
-        }
-
-        @keyframes painfully-slow-arrival {
-            from {
-                transform: translateY(100vh);
-            }
-            to {
-                transform: translateY(0);
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .gift-message {
-                animation: none;
-            }
-        }
-
-        .gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-
-        .gallery img, video {
-            width: 100%;
-            border-radius: 10px;
-        }
-
-        .gallery img {
-            object-fit: cover;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: #999;
-        }
-    </style>
+    @media (prefers-reduced-motion: no-preference) {
+      .gift {
+        animation: appear .9s ease-out both;
+      }
+      @keyframes appear {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
 </head>
-
 <body>
-
-    <header>
-        <h1>My Personal Website</h1>
-        <p>A little corner of the internet</p>
-    </header>
-
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#videos">Videos</a>
-    </nav>
-
-    <main>
-
-        <section id="home" aria-label="Secret Santa welcome message">
-            <div class="gift-message">
-                <p>Welcome to your Secret Santa gift!</p>
-
-                <p>We are sorry about the lateness of this gift, but unfortunately, the UK postage system has fucked us all.</p>
-
-                <p>With that! Onwards to your fabulous gift!</p>
-            </div>
-        </section>
-
-        <section id="about">
-            <h2>About Me</h2>
-            <p>Write something about yourself here.</p>
-            <p>You can change this section whenever you like.</p>
-        </section>
-
-        <section id="gallery">
-            <h2>Photo Gallery</h2>
-            <p>A collection of photographs.</p>
-
-            <div class="gallery">
-                <img src="images/photo1.jpg" alt="Photograph 1">
-                <img src="images/photo2.jpg" alt="Photograph 2">
-                <img src="images/photo3.jpg" alt="Photograph 3">
-            </div>
-        </section>
-
-        <section id="videos">
-            <h2>My Videos</h2>
-
-            <video controls>
-                <source src="videos/video1.mp4" type="video/mp4">
-                Your browser does not support video playback.
-            </video>
-        </section>
-
-    </main>
-
-    <footer>
-        <p>My Personal Website</p>
-    </footer>
-
+  <main class="page">
+    <article class="gift">
+      <p class="eyebrow">A little something for you</p>
+      <h1>Your Secret Santa Gift</h1>
+      <hr class="divider">
+      <div class="message">
+        <p>Welcome to your Secret Santa gift!</p>
+        <p>We are sorry about the lateness of this gift, but unfortunately, the UK postage system has fucked us all.</p>
+        <p>With that! Onwards to your fabulous gift!</p>
+      </div>
+      <p class="signoff">Made especially for you.</p>
+    </article>
+  </main>
 </body>
 </html>
