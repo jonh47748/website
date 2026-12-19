@@ -152,7 +152,7 @@
   <script>
     (() => {
       const targets = document.querySelectorAll('.eyebrow, h1, .message p');
-      let index = 0;
+      const letters = [];
       targets.forEach((element) => {
         const originalText = element.textContent;
         element.setAttribute('aria-label', originalText);
@@ -162,10 +162,13 @@
           span.className = 'letter';
           span.setAttribute('aria-hidden', 'true');
           span.textContent = character === ' ' ? '\u00a0' : character;
-          span.style.setProperty('--delay', (index * 0.075) + 's');
           element.appendChild(span);
-          index++;
+          letters.push(span);
         }
+      });
+      const interval = letters.length > 1 ? 4.35 / (letters.length - 1) : 0;
+      letters.forEach((letter, index) => {
+        letter.style.setProperty('--delay', (index * interval) + 's');
       });
     })();
   </script>
