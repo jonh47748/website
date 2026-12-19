@@ -161,7 +161,7 @@
           const span = document.createElement('span');
           span.className = 'letter';
           span.setAttribute('aria-hidden', 'true');
-          span.textContent = character === ' ' ? '\\u00a0' : character;
+          span.textContent = character === ' ' ? '\u00a0' : character;
           span.style.setProperty('--delay', (index * 0.075) + 's');
           element.appendChild(span);
           index++;
