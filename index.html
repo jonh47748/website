@@ -646,7 +646,6 @@
       const finishButton = () => {
         textFinished = true;
         nextButton.disabled = false;
-        if (earlyPressBranch) letterButton.disabled = false;
       };
 
       const loadingScreen = document.getElementById('letter-loading');
@@ -752,10 +751,15 @@
         finalMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const initialTextFinished = () => {
         finishButton();
+        if (earlyPressBranch) letterButton.disabled = false;
+      };
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        initialTextFinished();
       } else {
-        window.setTimeout(finishButton, initialAnimationDuration);
+        window.setTimeout(initialTextFinished, initialAnimationDuration);
       }
 
       let replayFinishTimer;
@@ -791,7 +795,6 @@
 
         textFinished = false;
         nextButton.disabled = false;
-        if (earlyPressBranch) letterButton.disabled = true;
         window.clearTimeout(replayFinishTimer);
         replayFinishTimer = window.setTimeout(finishButton, 30000);
       };
