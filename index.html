@@ -310,16 +310,32 @@
       let replayFinishTimer;
 
       const replayTextOverThirtySeconds = () => {
-        const interval = letters.length > 1 ? 29.35 / (letters.length - 1) : 0;
-        letters.forEach((letter, index) => {
+        const interval = letters.length > 1 ? 29350 / (letters.length - 1) : 0;
+
+        letters.forEach((letter) => {
+          letter.getAnimations().forEach((animation) => animation.cancel());
           letter.style.animation = 'none';
           letter.style.opacity = '0';
           letter.style.transform = 'translateX(-22px)';
-          letter.style.setProperty('--delay', (index * interval) + 's');
         });
-        void document.body.offsetWidth;
-        letters.forEach((letter) => {
-          letter.style.animation = 'letter-arrive .65s cubic-bezier(.2,.75,.25,1) forwards';
+
+        // Force the reset to render before starting the new staggered crawl.
+        void document.body.offsetHeight;
+
+        letters.forEach((letter, index) => {
+          letter.style.animation = 'none';
+          letter.animate(
+            [
+              { opacity: 0, transform: 'translateX(-22px)' },
+              { opacity: 1, transform: 'translateX(0)' }
+            ],
+            {
+              duration: 650,
+              delay: index * interval,
+              easing: 'cubic-bezier(.2,.75,.25,1)',
+              fill: 'forwards'
+            }
+          );
         });
 
         textFinished = false;
