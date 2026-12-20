@@ -157,20 +157,25 @@
       cursor: pointer;
     }
 
+    #letter-button[hidden] {
+      display: none;
+    }
+
     #letter-button:hover,
     #letter-button:focus-visible {
       opacity: .9;
     }
 
-    .final-message-page {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 30px;
-      background: #17101f;
-      color: #fff4fa;
-      font: 700 clamp(1.4rem, 4vw, 2.4rem)/1.5 Arial, Helvetica, sans-serif;
+    .final-message {
+      margin: 28px auto 0;
+      color: var(--gold);
+      font-size: clamp(1.1rem, 2.8vw, 1.4rem);
+      line-height: 1.7;
       text-align: center;
+    }
+
+    .final-message[hidden] {
+      display: none;
     }
 
     #next-video-section {
@@ -281,6 +286,7 @@
           <p>Welcome to your Secret Santa gift!</p>
           <p>We are sorry about the lateness of this gift, but unfortunately, the UK postage system has fucked us all.</p>
           <p>With that! Onwards to your fabulous gift!</p>
+          <p id="final-message" class="final-message" hidden>You've had your chance. I'm sorry, it's not you, it's me. I just can't work with you anymore.</p>
         </div>
         <div class="next-section">
           <button id="next-button" type="button">NEXT</button>
@@ -322,13 +328,13 @@
       const nextVideoSection = document.getElementById('next-video-section');
       const nextVideo = document.getElementById('next-video');
       const letterButton = document.getElementById('letter-button');
+      const finalMessage = document.getElementById('final-message');
       const initialAnimationDuration = letters.length > 1
         ? (19.35 + 0.65) * 1000
         : 0;
       let textFinished = false;
       let videoStarted = false;
       let earlyPressBranch = false;
-      let replayingText = false;
 
       const finishButton = () => {
         textFinished = true;
@@ -340,11 +346,8 @@
       };
 
       const showFinalMessage = () => {
-        document.body.innerHTML = '';
-        const page = document.createElement('main');
-        page.className = 'final-message-page';
-        page.textContent = "You've had your chance. I'm sorry, it's not you, it's me. I just can't work with you anymore.";
-        document.body.appendChild(page);
+        finalMessage.hidden = false;
+        finalMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
 
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -385,7 +388,6 @@
         });
 
         textFinished = false;
-        replayingText = true;
         nextButton.disabled = false;
         window.clearTimeout(replayFinishTimer);
         replayFinishTimer = window.setTimeout(finishButton, 30000);
