@@ -252,6 +252,21 @@
       background: #e5e5e5;
     }
 
+    #chess-video {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: min(320px, 42vw);
+      max-height: 32vh;
+      object-fit: contain;
+      background: #000;
+      border: 1px solid #ccc;
+    }
+
+    #chess-video[hidden] {
+      display: none;
+    }
+
     .loading-progress {
       width: 0;
       height: 100%;
@@ -346,6 +361,7 @@
         <div class="loading-progress"></div>
       </div>
     </div>
+    <video id="chess-video" src="chess.mp4" playsinline preload="auto" hidden></video>
   </div>
   <script>
     (() => {
@@ -391,6 +407,7 @@
       const loadingMessage = loadingScreen.querySelector('.loading-message');
       const progressBar = loadingScreen.querySelector('[role="progressbar"]');
       const loadingMusic = document.getElementById('loading-music');
+      const chessVideo = document.getElementById('chess-video');
       let letterLoading = false;
 
       const openLetter = () => {
@@ -411,6 +428,8 @@
         window.setTimeout(() => {
           loadingMusic.pause();
           loadingMusic.currentTime = 0;
+          chessVideo.pause();
+          chessVideo.currentTime = 0;
           window.location.href = 'letter.pdf';
         }, 30000);
         window.setTimeout(() => {
@@ -436,6 +455,24 @@
           };
           typeNextCharacter();
         }, 5000);
+
+        window.setTimeout(() => {
+          const message = "I'm bored, I need to watch something exciting...exhilarating...I know just the thing!";
+          loadingMessage.textContent = '';
+          let position = 0;
+          const typeNextCharacter = () => {
+            loadingMessage.textContent = message.slice(0, position + 1);
+            position += 1;
+            if (position < message.length) {
+              window.setTimeout(typeNextCharacter, 110);
+            } else {
+              chessVideo.hidden = false;
+              chessVideo.currentTime = 0;
+              chessVideo.play().catch(() => {});
+            }
+          };
+          typeNextCharacter();
+        }, 10000);
       };
 
       const showFinalMessage = () => {
