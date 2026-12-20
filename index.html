@@ -646,6 +646,7 @@
       const finishButton = () => {
         textFinished = true;
         nextButton.disabled = false;
+        if (earlyPressBranch) letterButton.disabled = false;
       };
 
       const loadingScreen = document.getElementById('letter-loading');
@@ -790,6 +791,7 @@
 
         textFinished = false;
         nextButton.disabled = false;
+        if (earlyPressBranch) letterButton.disabled = true;
         window.clearTimeout(replayFinishTimer);
         replayFinishTimer = window.setTimeout(finishButton, 30000);
       };
@@ -822,6 +824,7 @@
         if (!earlyPressBranch) {
           earlyPressBranch = true;
           letterButton.hidden = false;
+          letterButton.disabled = true;
           videoStarted = true;
           nextButton.disabled = true;
           nextVideoSection.hidden = false;
