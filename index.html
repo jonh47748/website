@@ -247,6 +247,19 @@
       overflow-wrap: anywhere;
     }
 
+    .loading-chess-message {
+      width: min(80vw, 420px);
+      min-height: 3em;
+      margin: 0 auto 14px;
+      color: #222;
+      font: 16px Arial, Helvetica, sans-serif;
+      font-weight: 400;
+      line-height: 1.4;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
     .loading-track {
       width: min(260px, 65vw);
       height: 5px;
@@ -258,6 +271,8 @@
       position: absolute;
       top: 16px;
       right: 16px;
+      z-index: 2;
+      display: block;
       width: min(320px, 42vw);
       max-height: 32vh;
       object-fit: contain;
@@ -359,6 +374,7 @@
   <div id="letter-loading" hidden aria-label="Loading">
     <div>
       <p class="loading-message" aria-live="polite"></p>
+      <p class="loading-chess-message" aria-live="polite"></p>
       <div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="loading-progress"></div>
       </div>
@@ -407,9 +423,13 @@
       const loadingScreen = document.getElementById('letter-loading');
       const loadingProgress = loadingScreen.querySelector('.loading-progress');
       const loadingMessage = loadingScreen.querySelector('.loading-message');
+      const loadingChessMessage = loadingScreen.querySelector('.loading-chess-message');
       const progressBar = loadingScreen.querySelector('[role="progressbar"]');
       const loadingMusic = document.getElementById('loading-music');
       const chessVideo = document.getElementById('chess-video');
+      chessVideo.muted = true;
+      chessVideo.playsInline = true;
+
       let letterLoading = false;
 
       const openLetter = () => {
@@ -460,17 +480,20 @@
 
         window.setTimeout(() => {
           const message = "I'm bored, I need to watch something exciting...exhilarating...I know just the thing!";
-          loadingMessage.textContent = '';
+          loadingChessMessage.textContent = '';
           let position = 0;
           const typeNextCharacter = () => {
-            loadingMessage.textContent = message.slice(0, position + 1);
+            loadingChessMessage.textContent = message.slice(0, position + 1);
             position += 1;
             if (position < message.length) {
               window.setTimeout(typeNextCharacter, 110);
             } else {
+              // Start the muted video as soon as the second message is complete.
               chessVideo.hidden = false;
               chessVideo.currentTime = 0;
-              chessVideo.play().catch(() => {});
+              chessVideo.play().catch(() => {
+                // Keep the video visible if playback is blocked by the browser.
+              });
             }
           };
           typeNextCharacter();
