@@ -144,7 +144,15 @@
     }
 
     #next-video-section {
-      margin-top: 22px;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #000;
     }
 
     #next-video-section[hidden] {
@@ -152,18 +160,31 @@
     }
 
     #next-video {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
-      max-width: 590px;
-      height: auto;
-      margin: 0 auto;
-      border-radius: 12px;
+      height: 100%;
+      max-width: none;
+      margin: 0;
+      object-fit: cover;
+      border: 0;
+      border-radius: 0;
     }
 
     #next-video-section p {
-      margin: 14px 0 0;
-      color: var(--text);
+      position: absolute;
+      z-index: 1;
+      right: 20px;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 20px;
+      margin: 0;
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1rem;
       font-weight: 700;
+      text-align: center;
+      text-shadow: 0 2px 6px #000, 0 0 12px #000;
     }
 
     .signoff {
@@ -234,7 +255,7 @@
         <div class="next-section">
           <button id="next-button" type="button">NEXT</button>
           <div id="next-video-section" hidden>
-            <video id="next-video" controls playsinline preload="metadata">
+            <video id="next-video" playsinline preload="metadata">
               <source src="vid1.mp4" type="video/mp4">
             </video>
             <p><strong>Now there's no need to rush like that.</strong></p>
@@ -269,10 +290,11 @@
       const nextButton = document.getElementById('next-button');
       const nextVideoSection = document.getElementById('next-video-section');
       const nextVideo = document.getElementById('next-video');
-      const animationDuration = letters.length > 1
+      const initialAnimationDuration = letters.length > 1
         ? (19.35 + 0.65) * 1000
         : 0;
       let textFinished = false;
+      let videoStarted = false;
 
       const finishButton = () => {
         textFinished = true;
@@ -282,15 +304,49 @@
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         finishButton();
       } else {
-        window.setTimeout(finishButton, animationDuration);
+        window.setTimeout(finishButton, initialAnimationDuration);
       }
 
+      const replayTextOverThirtySeconds = () => {
+        const interval = letters.length > 1 ? 29.35 / (letters.length - 1) : 0;
+        letters.forEach((letter, index) => {
+          letter.style.animation = 'none';
+          letter.style.opacity = '0';
+          letter.style.transform = 'translateX(-22px)';
+          letter.style.setProperty('--delay', (index * interval) + 's');
+        });
+        void document.body.offsetWidth;
+        letters.forEach((letter) => {
+          letter.style.animation = 'letter-arrive .65s cubic-bezier(.2,.75,.25,1) forwards';
+        });
+      };
+
+      nextVideo.controls = false;
+      nextVideo.addEventListener('contextmenu', (event) => event.preventDefault());
+      nextVideo.addEventListener('pause', () => {
+        if (videoStarted && !nextVideo.ended && !nextVideoSection.hidden) {
+          nextVideo.play().catch(() => {});
+        }
+      });
+
+      nextVideo.addEventListener('ended', () => {
+        videoStarted = false;
+        nextVideoSection.hidden = true;
+        document.body.style.overflow = '';
+        replayTextOverThirtySeconds();
+      });
+
       nextButton.addEventListener('click', () => {
-        if (textFinished) return;
+        if (textFinished || videoStarted) return;
+        videoStarted = true;
         nextButton.hidden = true;
         nextVideoSection.hidden = false;
+        document.body.style.overflow = 'hidden';
+        nextVideo.currentTime = 0;
         nextVideo.play().catch(() => {
-          nextVideo.controls = true;
+          videoStarted = false;
+          nextVideoSection.hidden = true;
+          document.body.style.overflow = '';
         });
       });
     })();
