@@ -563,6 +563,7 @@
       </div>
     </article>
   </main>
+  <audio id="background-music" src="car_reck.mp3" preload="auto" autoplay></audio>
   <audio id="loading-music" src="music.mp3" preload="auto" loop></audio>
   <div id="letter-loading" hidden aria-label="Loading">
     <div>
@@ -611,6 +612,22 @@
       letters.forEach((letter, index) => {
         letter.style.setProperty('--delay', (index * interval) + 's');
       });
+
+      const backgroundMusic = document.getElementById('background-music');
+      let backgroundMusicStarted = false;
+      const startBackgroundMusic = () => {
+        if (backgroundMusicStarted) return;
+        backgroundMusic.play().then(() => {
+          backgroundMusicStarted = true;
+          document.removeEventListener('pointerdown', startBackgroundMusic);
+          document.removeEventListener('keydown', startBackgroundMusic);
+        }).catch(() => {
+          // Browsers may block sound until the visitor interacts with the page.
+        });
+      };
+      startBackgroundMusic();
+      document.addEventListener('pointerdown', startBackgroundMusic);
+      document.addEventListener('keydown', startBackgroundMusic);
 
       const nextButton = document.getElementById('next-button');
       const nextVideoSection = document.getElementById('next-video-section');
