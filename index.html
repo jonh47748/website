@@ -222,6 +222,32 @@
       text-shadow: 0 2px 6px #000, 0 0 12px #000;
     }
 
+    #letter-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      background: #fff;
+    }
+
+    #letter-loading[hidden] {
+      display: none;
+    }
+
+    .loading-track {
+      width: min(260px, 65vw);
+      height: 5px;
+      overflow: hidden;
+      background: #e5e5e5;
+    }
+
+    .loading-progress {
+      width: 0;
+      height: 100%;
+      background: #222;
+    }
+
     .signoff {
       margin: 34px 0 0;
       color: var(--gold);
@@ -302,6 +328,11 @@
       </div>
     </article>
   </main>
+  <div id="letter-loading" hidden aria-label="Loading">
+    <div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="loading-progress"></div>
+    </div>
+  </div>
   <script>
     (() => {
       const targets = document.querySelectorAll('.eyebrow, h1, .message p:not(#final-message)');
@@ -341,8 +372,27 @@
         nextButton.disabled = false;
       };
 
+      const loadingScreen = document.getElementById('letter-loading');
+      const loadingProgress = loadingScreen.querySelector('.loading-progress');
+      const progressBar = loadingScreen.querySelector('[role="progressbar"]');
+      let letterLoading = false;
+
       const openLetter = () => {
-        window.location.href = 'letter.pdf';
+        if (letterLoading) return;
+        letterLoading = true;
+        loadingScreen.hidden = false;
+        document.body.style.overflow = 'hidden';
+        // Start the visual progress only after the plain white screen is painted.
+        void loadingScreen.offsetHeight;
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            loadingProgress.style.transition = 'width 30s linear';
+            loadingProgress.style.width = '100%';
+          });
+        });
+        window.setTimeout(() => {
+          window.location.href = 'letter.pdf';
+        }, 30000);
       };
 
       const showFinalMessage = () => {
