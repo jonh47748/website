@@ -129,6 +129,11 @@
       font-style: italic;
     }
 
+    .word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
     .letter {
       display: inline-block;
       opacity: 0;
@@ -199,15 +204,31 @@
         const originalText = element.textContent;
         element.setAttribute('aria-label', originalText);
         element.textContent = '';
-        for (const character of originalText) {
-          const span = document.createElement('span');
-          span.className = 'letter';
-          span.setAttribute('aria-hidden', 'true');
-          span.textContent = character === ' ' ? '\u00a0' : character;
-          element.appendChild(span);
-          letters.push(span);
-        }
-      });
+        const tokens = originalText.split(/(\\s+)/);
+        for (const token of tokens) {
+          if (/^\\s+$/.test(token)) {
+            for (const character of token) {
+              const span = document.createElement('span');
+              span.className = 'letter';
+              span.setAttribute('aria-hidden', 'true');
+              span.textContent = '\\u00a0';
+              element.appendChild(span);
+              letters.push(span);
+            }
+          } else if (token) {
+            const word = document.createElement('span');
+            word.className = 'word';
+            word.setAttribute('aria-hidden', 'true');
+            for (const character of token) {
+              const span = document.createElement('span');
+              span.className = 'letter';
+              span.textContent = character;
+              word.appendChild(span);
+              letters.push(span);
+            }
+            element.appendChild(word);
+          }
+        }      });
       const interval = letters.length > 1 ? 19.35 / (letters.length - 1) : 0;
       letters.forEach((letter, index) => {
         letter.style.setProperty('--delay', (index * interval) + 's');
