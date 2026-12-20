@@ -324,6 +324,23 @@
       perspective: 900px;
     }
 
+    #letter-view.showing-reveals {
+      justify-content: center;
+      gap: 16px;
+      overflow: auto;
+    }
+
+    #letter-view.showing-reveals .envelope-stage {
+      display: contents;
+      min-height: 0;
+      width: auto;
+    }
+
+    #letter-view.showing-reveals #closed-envelope,
+    #letter-view.showing-reveals #open-envelope {
+      display: none;
+    }
+
     #closed-envelope,
     #open-envelope {
       display: block;
@@ -344,18 +361,18 @@
     #open-envelope[hidden] { display: none; }
 
     #reveal-one {
-      position: absolute;
-      left: 50%;
-      top: 50%;
+      position: relative;
+      display: block;
       width: auto;
       height: auto;
-      max-width: min(100vw, 100%);
-      max-height: none;
+      max-width: min(90vw, 1000px);
+      max-height: 42vh;
       object-fit: contain;
       opacity: 0;
-      transform: translate(-50%, 65px) scale(1);
+      transform: translateY(65px) rotate(0deg);
       z-index: 1;
       pointer-events: none;
+      flex: 0 0 auto;
     }
 
     #reveal-one.animate {
@@ -363,17 +380,17 @@
     }
 
     @keyframes rise-and-spin {
-      0% { opacity: 0; transform: translate(-50%, 65px) rotate(0deg); }
+      0% { opacity: 0; transform: translateY(65px) rotate(0deg); }
       25% { opacity: 1; }
-      100% { opacity: 1; transform: translate(-50%, calc(-50vh + 50%)) rotate(540deg); }
+      100% { opacity: 1; transform: translateY(0) rotate(360deg); }
     }
 
     #reveal-two {
       display: block;
       width: auto;
       height: auto;
-      max-width: min(100vw, 100%);
-      max-height: none;
+      max-width: min(90vw, 1000px);
+      max-height: 42vh;
       object-fit: contain;
       opacity: 0;
       margin: 0 auto;
@@ -823,6 +840,8 @@
         if (envelopeOpened) return;
         envelopeOpened = true;
         letterPdf.hidden = true;
+        letterView.classList.add('showing-reveals');
+        closedEnvelope.hidden = true;
         openEnvelope.hidden = false;
         revealOne.classList.add('animate');
         revealMusic.currentTime = 0;
