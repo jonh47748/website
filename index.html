@@ -616,7 +616,7 @@
       const backgroundMusic = document.getElementById('background-music');
       let backgroundMusicStarted = false;
       const startBackgroundMusic = () => {
-        if (backgroundMusicStarted) return;
+        if (backgroundMusicStarted || letterLoading) return;
         backgroundMusic.play().then(() => {
           backgroundMusicStarted = true;
           document.removeEventListener('pointerdown', startBackgroundMusic);
@@ -675,6 +675,11 @@
       const openLetter = () => {
         if (letterLoading) return;
         letterLoading = true;
+        backgroundMusic.pause();
+        backgroundMusic.currentTime = 0;
+        backgroundMusicStarted = false;
+        document.removeEventListener('pointerdown', startBackgroundMusic);
+        document.removeEventListener('keydown', startBackgroundMusic);
         loadingScreen.hidden = false;
         document.body.style.overflow = 'hidden';
         loadingMusic.currentTime = 0;
