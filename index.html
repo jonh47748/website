@@ -401,6 +401,18 @@
       animation: reveal-two-in .6s ease-out forwards;
     }
 
+    #reveal-caption {
+      margin: 0;
+      color: #222;
+      font: 700 22px Arial, Helvetica, sans-serif;
+      text-align: center;
+      flex: 0 0 auto;
+    }
+
+    #reveal-caption[hidden] {
+      display: none;
+    }
+
     @keyframes reveal-two-in {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
@@ -570,6 +582,7 @@
       <img id="open-envelope" src="open_envelope.png" alt="Open envelope" hidden>
     </div>
     <img id="reveal-two" src="2.jpeg" alt="" hidden>
+    <p id="reveal-caption" hidden>You has big won. much smort</p>
     <audio id="reveal-music" src="local.mp3" preload="auto"></audio>
   </div>
   <div id="door-scene" hidden>
@@ -852,6 +865,7 @@
           openEnvelope.hidden = true;
           revealTwo.hidden = false;
           revealTwo.classList.add('visible');
+          document.getElementById('reveal-caption').hidden = false;
         }, 2200);
       };
 
