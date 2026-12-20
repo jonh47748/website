@@ -286,7 +286,7 @@
           <p>Welcome to your Secret Santa gift!</p>
           <p>We are sorry about the lateness of this gift, but unfortunately, the UK postage system has fucked us all.</p>
           <p>With that! Onwards to your fabulous gift!</p>
-          <p id="final-message" class="final-message" hidden>You've had your chance. I'm sorry, it's not you, it's me. I just can't work with you anymore.</p>
+          <p id="final-message" class="final-message" hidden>You've had your chance. I'm sorry, it's not you, it's me. I just can't work with you anymore. - Next Button</p>
         </div>
         <div class="next-section">
           <button id="next-button" type="button">NEXT</button>
@@ -304,7 +304,7 @@
   </main>
   <script>
     (() => {
-      const targets = document.querySelectorAll('.eyebrow, h1, .message p');
+      const targets = document.querySelectorAll('.eyebrow, h1, .message p:not(#final-message)');
       const letters = [];
       targets.forEach((element) => {
         const originalText = element.textContent;
