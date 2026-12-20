@@ -331,7 +331,17 @@
       background: transparent;
       color: #222;
       font: 18px Arial, Helvetica, sans-serif;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    #door-image {
       cursor: pointer;
+    }
+
+    #door-image:focus-visible {
+      outline: 3px solid #222;
+      outline-offset: 5px;
     }
 
     .loading-progress {
@@ -432,7 +442,7 @@
     <video id="chess-video" src="chess.mp4" playsinline preload="auto" hidden></video>
   </div>
   <div id="door-scene" hidden>
-    <img id="door-image" src="closed.png" alt="Closed wooden door">
+    <img id="door-image" src="closed.png" alt="Closed wooden door" role="button" tabindex="0" aria-label="Click the closed door to kick">
     <img id="kick-image" src="kick.png" alt="" hidden>
     <button id="door-action" type="button">Click to kick</button>
   </div>
@@ -658,7 +668,7 @@
 
       letterButton.addEventListener('click', openLetter);
 
-      doorAction.addEventListener('click', () => {
+      const activateDoor = () => {
         if (!doorKicked) {
           if (doorSequenceRunning) return;
           doorSequenceRunning = true;
@@ -669,6 +679,7 @@
           window.setTimeout(() => {
             doorImage.src = 'open.png';
             doorImage.alt = 'Open wooden door';
+            doorImage.setAttribute('aria-label', 'Click the open door to progress');
           }, 650);
 
           window.setTimeout(() => {
@@ -682,6 +693,14 @@
         }
 
         window.location.href = 'letter.pdf';
+      };
+
+      doorImage.addEventListener('click', activateDoor);
+      doorImage.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activateDoor();
+        }
       });
     })();
   </script>
