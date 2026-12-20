@@ -284,6 +284,56 @@
       display: none;
     }
 
+    #door-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      display: grid;
+      place-items: center;
+      background: #fff;
+    }
+
+    #door-scene[hidden] {
+      display: none;
+    }
+
+    #door-image {
+      display: block;
+      max-width: min(82vw, 760px);
+      max-height: 78vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    #kick-image {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(42vw, 380px);
+      max-height: 55vh;
+      object-fit: contain;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    #kick-image[hidden] {
+      display: none;
+    }
+
+    #door-action {
+      position: absolute;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border: 0;
+      background: transparent;
+      color: #222;
+      font: 18px Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+
     .loading-progress {
       width: 0;
       height: 100%;
@@ -381,6 +431,11 @@
     </div>
     <video id="chess-video" src="chess.mp4" playsinline preload="auto" hidden></video>
   </div>
+  <div id="door-scene" hidden>
+    <img id="door-image" src="closed.png" alt="Closed wooden door">
+    <img id="kick-image" src="kick.png" alt="" hidden>
+    <button id="door-action" type="button">Click to kick</button>
+  </div>
   <script>
     (() => {
       const targets = document.querySelectorAll('.eyebrow, h1, .message p:not(#final-message)');
@@ -429,6 +484,12 @@
       const chessVideo = document.getElementById('chess-video');
       chessVideo.muted = true;
       chessVideo.playsInline = true;
+      const doorScene = document.getElementById('door-scene');
+      const doorImage = document.getElementById('door-image');
+      const kickImage = document.getElementById('kick-image');
+      const doorAction = document.getElementById('door-action');
+      let doorKicked = false;
+      let doorSequenceRunning = false;
 
       let letterLoading = false;
 
@@ -452,7 +513,8 @@
           loadingMusic.currentTime = 0;
           chessVideo.pause();
           chessVideo.currentTime = 0;
-          window.location.href = 'letter.pdf';
+          loadingScreen.hidden = true;
+          doorScene.hidden = false;
         }, 30000);
         window.setTimeout(() => {
           const message = 'Patience is key!';
@@ -595,6 +657,32 @@
       });
 
       letterButton.addEventListener('click', openLetter);
+
+      doorAction.addEventListener('click', () => {
+        if (!doorKicked) {
+          if (doorSequenceRunning) return;
+          doorSequenceRunning = true;
+          kickImage.hidden = false;
+          doorAction.disabled = true;
+
+          // Show the kick over the closed door, then reveal the open door.
+          window.setTimeout(() => {
+            doorImage.src = 'open.png';
+            doorImage.alt = 'Open wooden door';
+          }, 650);
+
+          window.setTimeout(() => {
+            kickImage.hidden = true;
+            doorKicked = true;
+            doorSequenceRunning = false;
+            doorAction.disabled = false;
+            doorAction.textContent = 'Click to progress';
+          }, 1250);
+          return;
+        }
+
+        window.location.href = 'letter.pdf';
+      });
     })();
   </script>
 </body>
