@@ -297,6 +297,40 @@
       display: none;
     }
 
+    #letter-view {
+      position: fixed;
+      inset: 0;
+      z-index: 10002;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 16px;
+      overflow-y: auto;
+      background: #fff;
+    }
+
+    #letter-view[hidden] {
+      display: none;
+    }
+
+    #letter-view img {
+      display: block;
+      width: min(240px, 65vw);
+      height: auto;
+      flex: 0 0 auto;
+    }
+
+    #letter-view iframe {
+      display: block;
+      width: min(100%, 1000px);
+      height: 85vh;
+      min-height: 700px;
+      flex: 0 0 auto;
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
     #door-image {
       display: block;
       max-width: min(82vw, 760px);
@@ -441,6 +475,10 @@
     </div>
     <video id="chess-video" src="chess.mp4" playsinline preload="auto" hidden></video>
   </div>
+  <div id="letter-view" hidden>
+    <img src="closed_envelope.png" alt="Closed envelope">
+    <iframe src="letter.pdf" title="Secret Santa letter"></iframe>
+  </div>
   <div id="door-scene" hidden>
     <img id="door-image" src="closed.png" alt="Closed wooden door" role="button" tabindex="0" aria-label="Click the closed door to kick">
     <img id="kick-image" src="kick.png" alt="" hidden>
@@ -498,6 +536,7 @@
       const doorImage = document.getElementById('door-image');
       const kickImage = document.getElementById('kick-image');
       const doorAction = document.getElementById('door-action');
+      const letterView = document.getElementById('letter-view');
       let doorKicked = false;
       let doorSequenceRunning = false;
 
@@ -692,7 +731,9 @@
           return;
         }
 
-        window.location.href = 'letter.pdf';
+        doorScene.hidden = true;
+        letterView.hidden = false;
+        document.body.style.overflow = 'auto';
       };
 
       doorImage.addEventListener('click', activateDoor);
