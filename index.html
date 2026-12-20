@@ -613,6 +613,8 @@
         letter.style.setProperty('--delay', (index * interval) + 's');
       });
 
+      let letterLoading = false;
+
       const backgroundMusic = document.getElementById('background-music');
       let backgroundMusicStarted = false;
       const startBackgroundMusic = () => {
@@ -669,8 +671,6 @@
       let envelopeOpened = false;
       let doorKicked = false;
       let doorSequenceRunning = false;
-
-      let letterLoading = false;
 
       const openLetter = () => {
         if (letterLoading) return;
