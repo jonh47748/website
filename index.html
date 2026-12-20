@@ -235,6 +235,16 @@
       display: none;
     }
 
+    .loading-message {
+      min-height: 1.5em;
+      margin: 0 0 14px;
+      color: #222;
+      font: 16px Arial, Helvetica, sans-serif;
+      font-weight: 400;
+      text-align: center;
+      white-space: pre;
+    }
+
     .loading-track {
       width: min(260px, 65vw);
       height: 5px;
@@ -329,8 +339,11 @@
     </article>
   </main>
   <div id="letter-loading" hidden aria-label="Loading">
-    <div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="loading-progress"></div>
+    <div>
+      <p class="loading-message" aria-live="polite"></p>
+      <div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="loading-progress"></div>
+      </div>
     </div>
   </div>
   <script>
@@ -374,6 +387,7 @@
 
       const loadingScreen = document.getElementById('letter-loading');
       const loadingProgress = loadingScreen.querySelector('.loading-progress');
+      const loadingMessage = loadingScreen.querySelector('.loading-message');
       const progressBar = loadingScreen.querySelector('[role="progressbar"]');
       let letterLoading = false;
 
@@ -393,6 +407,19 @@
         window.setTimeout(() => {
           window.location.href = 'letter.pdf';
         }, 30000);
+        window.setTimeout(() => {
+          const message = 'Patience is key';
+          loadingMessage.textContent = '';
+          let position = 0;
+          const typeNextCharacter = () => {
+            loadingMessage.textContent += message[position];
+            position += 1;
+            if (position < message.length) {
+              window.setTimeout(typeNextCharacter, 110);
+            }
+          };
+          typeNextCharacter();
+        }, 5000);
       };
 
       const showFinalMessage = () => {
