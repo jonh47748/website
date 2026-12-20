@@ -412,10 +412,20 @@
           loadingMessage.textContent = '';
           let position = 0;
           const typeNextCharacter = () => {
-            loadingMessage.textContent += message[position];
+            loadingMessage.textContent = message.slice(0, position + 1);
             position += 1;
             if (position < message.length) {
               window.setTimeout(typeNextCharacter, 110);
+            } else {
+              // Pause briefly, then erase the message one character at a time.
+              window.setTimeout(deleteNextCharacter, 1000);
+            }
+          };
+          const deleteNextCharacter = () => {
+            position -= 1;
+            loadingMessage.textContent = message.slice(0, position);
+            if (position > 0) {
+              window.setTimeout(deleteNextCharacter, 85);
             }
           };
           typeNextCharacter();
