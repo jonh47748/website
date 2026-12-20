@@ -338,6 +338,7 @@
       </div>
     </article>
   </main>
+  <audio id="loading-music" src="music.mp3" preload="auto" loop></audio>
   <div id="letter-loading" hidden aria-label="Loading">
     <div>
       <p class="loading-message" aria-live="polite"></p>
@@ -389,6 +390,7 @@
       const loadingProgress = loadingScreen.querySelector('.loading-progress');
       const loadingMessage = loadingScreen.querySelector('.loading-message');
       const progressBar = loadingScreen.querySelector('[role="progressbar"]');
+      const loadingMusic = document.getElementById('loading-music');
       let letterLoading = false;
 
       const openLetter = () => {
@@ -396,6 +398,8 @@
         letterLoading = true;
         loadingScreen.hidden = false;
         document.body.style.overflow = 'hidden';
+        loadingMusic.currentTime = 0;
+        loadingMusic.play().catch(() => {});
         // Start the visual progress only after the plain white screen is painted.
         void loadingScreen.offsetHeight;
         window.requestAnimationFrame(() => {
@@ -405,10 +409,12 @@
           });
         });
         window.setTimeout(() => {
+          loadingMusic.pause();
+          loadingMusic.currentTime = 0;
           window.location.href = 'letter.pdf';
         }, 30000);
         window.setTimeout(() => {
-          const message = 'Patience is key';
+          const message = 'Patience is key!';
           loadingMessage.textContent = '';
           let position = 0;
           const typeNextCharacter = () => {
