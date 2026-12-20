@@ -143,6 +143,36 @@
       cursor: not-allowed;
     }
 
+    #letter-button {
+      display: block;
+      margin: 10px auto 0;
+      padding: 5px 12px;
+      border: 1px solid rgba(255, 217, 138, .28);
+      border-radius: 6px;
+      background: rgba(36, 23, 45, .55);
+      color: rgba(214, 191, 208, .58);
+      font: inherit;
+      font-size: .68rem;
+      opacity: .48;
+      cursor: pointer;
+    }
+
+    #letter-button:hover,
+    #letter-button:focus-visible {
+      opacity: .9;
+    }
+
+    .final-message-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+      background: #17101f;
+      color: #fff4fa;
+      font: 700 clamp(1.4rem, 4vw, 2.4rem)/1.5 Arial, Helvetica, sans-serif;
+      text-align: center;
+    }
+
     #next-video-section {
       position: fixed;
       inset: 0;
@@ -254,6 +284,7 @@
         </div>
         <div class="next-section">
           <button id="next-button" type="button">NEXT</button>
+          <button id="letter-button" type="button" hidden>continue</button>
           <div id="next-video-section" hidden>
             <video id="next-video" playsinline preload="metadata">
               <source src="vid1.mp4" type="video/mp4">
@@ -290,15 +321,30 @@
       const nextButton = document.getElementById('next-button');
       const nextVideoSection = document.getElementById('next-video-section');
       const nextVideo = document.getElementById('next-video');
+      const letterButton = document.getElementById('letter-button');
       const initialAnimationDuration = letters.length > 1
         ? (19.35 + 0.65) * 1000
         : 0;
       let textFinished = false;
       let videoStarted = false;
+      let earlyPressBranch = false;
+      let replayingText = false;
 
       const finishButton = () => {
         textFinished = true;
-        nextButton.disabled = true;
+        nextButton.disabled = false;
+      };
+
+      const openLetter = () => {
+        window.location.href = 'letter.pdf';
+      };
+
+      const showFinalMessage = () => {
+        document.body.innerHTML = '';
+        const page = document.createElement('main');
+        page.className = 'final-message-page';
+        page.textContent = "You've had your chance. I'm sorry, it's not you, it's me. I just can't work with you anymore.";
+        document.body.appendChild(page);
       };
 
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -339,6 +385,7 @@
         });
 
         textFinished = false;
+        replayingText = true;
         nextButton.disabled = false;
         window.clearTimeout(replayFinishTimer);
         replayFinishTimer = window.setTimeout(finishButton, 30000);
@@ -360,18 +407,37 @@
       });
 
       nextButton.addEventListener('click', () => {
-        if (textFinished || videoStarted) return;
-        videoStarted = true;
-        nextButton.disabled = true;
-        nextVideoSection.hidden = false;
-        document.body.style.overflow = 'hidden';
-        nextVideo.currentTime = 0;
-        nextVideo.play().catch(() => {
-          videoStarted = false;
-          nextVideoSection.hidden = true;
-          document.body.style.overflow = '';
-        });
+        if (videoStarted) return;
+
+        // Once the original crawl has finished, go straight to the PDF.
+        if (textFinished && !earlyPressBranch) {
+          openLetter();
+          return;
+        }
+
+        // An early press starts the existing video and unlocks the hidden button.
+        if (!earlyPressBranch) {
+          earlyPressBranch = true;
+          letterButton.hidden = false;
+          videoStarted = true;
+          nextButton.disabled = true;
+          nextVideoSection.hidden = false;
+          document.body.style.overflow = 'hidden';
+          nextVideo.currentTime = 0;
+          nextVideo.play().catch(() => {
+            videoStarted = false;
+            nextVideoSection.hidden = true;
+            document.body.style.overflow = '';
+            nextButton.disabled = false;
+          });
+          return;
+        }
+
+        // After an early press, pressing NEXT again displays the message.
+        showFinalMessage();
       });
+
+      letterButton.addEventListener('click', openLetter);
     })();
   </script>
 </body>
