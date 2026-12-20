@@ -316,7 +316,7 @@
 
     .envelope-stage {
       position: relative;
-      width: min(320px, 80vw);
+      width: min(100%, 1000px);
       min-height: 190px;
       display: grid;
       place-items: center;
@@ -327,8 +327,9 @@
     #closed-envelope,
     #open-envelope {
       display: block;
-      width: min(240px, 65vw);
+      width: auto;
       height: auto;
+      max-width: min(100%, 100vw);
       cursor: pointer;
     }
 
@@ -346,11 +347,13 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(190px, 52vw);
-      max-height: 240px;
+      width: auto;
+      height: auto;
+      max-width: min(100vw, 100%);
+      max-height: none;
       object-fit: contain;
       opacity: 0;
-      transform: translate(-50%, 65px) scale(.85);
+      transform: translate(-50%, 65px) scale(1);
       z-index: 1;
       pointer-events: none;
     }
@@ -360,18 +363,20 @@
     }
 
     @keyframes rise-and-spin {
-      0% { opacity: 0; transform: translate(-50%, 65px) scale(.85) rotate(0deg); }
+      0% { opacity: 0; transform: translate(-50%, 65px) rotate(0deg); }
       25% { opacity: 1; }
-      100% { opacity: 1; transform: translate(-50%, -115px) scale(1) rotate(540deg); }
+      100% { opacity: 1; transform: translate(-50%, calc(-50vh + 50%)) rotate(540deg); }
     }
 
     #reveal-two {
       display: block;
-      width: min(190px, 52vw);
-      max-height: 240px;
+      width: auto;
+      height: auto;
+      max-width: min(100vw, 100%);
+      max-height: none;
       object-fit: contain;
       opacity: 0;
-      margin: -10px auto 0;
+      margin: 0 auto;
       flex: 0 0 auto;
     }
 
@@ -393,6 +398,8 @@
       border: 1px solid #ccc;
       background: #fff;
     }
+
+    #letter-view iframe[hidden] { display: none; }
 
     #door-image {
       display: block;
@@ -539,6 +546,7 @@
     <video id="chess-video" src="chess.mp4" playsinline preload="auto" hidden></video>
   </div>
   <div id="letter-view" hidden>
+    <iframe id="letter-pdf" src="letter.pdf" title="Secret Santa letter"></iframe>
     <div class="envelope-stage">
       <img id="closed-envelope" src="closed_envelope.png" alt="Closed envelope — click to open" role="button" tabindex="0">
       <img id="reveal-one" src="1.jpeg" alt="">
@@ -546,7 +554,6 @@
     </div>
     <img id="reveal-two" src="2.jpeg" alt="" hidden>
     <audio id="reveal-music" src="local.mp3" preload="auto"></audio>
-    <iframe src="letter.pdf" title="Secret Santa letter"></iframe>
   </div>
   <div id="door-scene" hidden>
     <img id="door-image" src="closed.png" alt="Closed wooden door" role="button" tabindex="0" aria-label="Click the closed door to kick">
@@ -611,6 +618,7 @@
       const revealOne = document.getElementById('reveal-one');
       const revealTwo = document.getElementById('reveal-two');
       const revealMusic = document.getElementById('reveal-music');
+      const letterPdf = document.getElementById('letter-pdf');
       let envelopeOpened = false;
       let doorKicked = false;
       let doorSequenceRunning = false;
@@ -814,7 +822,7 @@
       const activateEnvelope = () => {
         if (envelopeOpened) return;
         envelopeOpened = true;
-        closedEnvelope.hidden = true;
+        letterPdf.hidden = true;
         openEnvelope.hidden = false;
         revealOne.classList.add('animate');
         revealMusic.currentTime = 0;
