@@ -236,13 +236,15 @@
     }
 
     .loading-message {
+      width: min(80vw, 420px);
       min-height: 1.5em;
-      margin: 0 0 14px;
+      margin: 0 auto 14px;
       color: #222;
       font: 16px Arial, Helvetica, sans-serif;
       font-weight: 400;
       text-align: center;
-      white-space: pre;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .loading-track {
@@ -472,7 +474,7 @@
             }
           };
           typeNextCharacter();
-        }, 10000);
+        }, 7000);
       };
 
       const showFinalMessage = () => {
