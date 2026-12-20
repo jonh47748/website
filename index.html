@@ -314,11 +314,74 @@
       display: none;
     }
 
-    #letter-view img {
+    .envelope-stage {
+      position: relative;
+      width: min(320px, 80vw);
+      min-height: 190px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      perspective: 900px;
+    }
+
+    #closed-envelope,
+    #open-envelope {
       display: block;
       width: min(240px, 65vw);
       height: auto;
+      cursor: pointer;
+    }
+
+    #open-envelope {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #open-envelope[hidden] { display: none; }
+
+    #reveal-one {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(190px, 52vw);
+      max-height: 240px;
+      object-fit: contain;
+      opacity: 0;
+      transform: translate(-50%, 65px) scale(.85);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #reveal-one.animate {
+      animation: rise-and-spin 2.2s ease-in-out forwards;
+    }
+
+    @keyframes rise-and-spin {
+      0% { opacity: 0; transform: translate(-50%, 65px) scale(.85) rotate(0deg); }
+      25% { opacity: 1; }
+      100% { opacity: 1; transform: translate(-50%, -115px) scale(1) rotate(540deg); }
+    }
+
+    #reveal-two {
+      display: block;
+      width: min(190px, 52vw);
+      max-height: 240px;
+      object-fit: contain;
+      opacity: 0;
+      margin: -10px auto 0;
       flex: 0 0 auto;
+    }
+
+    #reveal-two.visible {
+      animation: reveal-two-in .6s ease-out forwards;
+    }
+
+    @keyframes reveal-two-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     #letter-view iframe {
@@ -476,7 +539,13 @@
     <video id="chess-video" src="chess.mp4" playsinline preload="auto" hidden></video>
   </div>
   <div id="letter-view" hidden>
-    <img src="closed_envelope.png" alt="Closed envelope">
+    <div class="envelope-stage">
+      <img id="closed-envelope" src="closed_envelope.png" alt="Closed envelope — click to open" role="button" tabindex="0">
+      <img id="reveal-one" src="1.jpeg" alt="">
+      <img id="open-envelope" src="open_envelope.png" alt="Open envelope" hidden>
+    </div>
+    <img id="reveal-two" src="2.jpeg" alt="" hidden>
+    <audio id="reveal-music" src="local.mp3" preload="auto"></audio>
     <iframe src="letter.pdf" title="Secret Santa letter"></iframe>
   </div>
   <div id="door-scene" hidden>
@@ -537,6 +606,12 @@
       const kickImage = document.getElementById('kick-image');
       const doorAction = document.getElementById('door-action');
       const letterView = document.getElementById('letter-view');
+      const closedEnvelope = document.getElementById('closed-envelope');
+      const openEnvelope = document.getElementById('open-envelope');
+      const revealOne = document.getElementById('reveal-one');
+      const revealTwo = document.getElementById('reveal-two');
+      const revealMusic = document.getElementById('reveal-music');
+      let envelopeOpened = false;
       let doorKicked = false;
       let doorSequenceRunning = false;
 
@@ -735,6 +810,30 @@
         letterView.hidden = false;
         document.body.style.overflow = 'auto';
       };
+
+      const activateEnvelope = () => {
+        if (envelopeOpened) return;
+        envelopeOpened = true;
+        closedEnvelope.hidden = true;
+        openEnvelope.hidden = false;
+        revealOne.classList.add('animate');
+        revealMusic.currentTime = 0;
+        revealMusic.play().catch(() => {});
+        window.setTimeout(() => {
+          revealMusic.pause();
+          revealMusic.currentTime = 0;
+          revealTwo.hidden = false;
+          revealTwo.classList.add('visible');
+        }, 2200);
+      };
+
+      closedEnvelope.addEventListener('click', activateEnvelope);
+      closedEnvelope.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activateEnvelope();
+        }
+      });
 
       doorImage.addEventListener('click', activateDoor);
       doorImage.addEventListener('keydown', (event) => {
